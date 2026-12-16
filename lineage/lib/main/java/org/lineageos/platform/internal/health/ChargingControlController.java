@@ -178,12 +178,10 @@ public class ChargingControlController extends LineageHealthFeature {
             return false;
         }
 
-        final ChargingControlProvider provider = getProviderForMode(mode);
-        if (provider == null) {
+        if (getProviderForMode(mode) == null) {
             return false;
         }
 
-        mCurrentProvider = provider;
         putInt(LineageSettings.System.CHARGING_CONTROL_MODE, mode);
         return true;
     }
@@ -685,7 +683,7 @@ public class ChargingControlController extends LineageHealthFeature {
         }
 
         // The mode setting can change without setMode(), for example from a settings restore
-        // or another writer. Use the provider for the mode, as setMode() does. A provider that
+        // or another writer. Always use the provider for the current mode. A provider that
         // was selected for an earlier mode may not support this one: Limit has no deadline
         // callback, and system_server stops when it gets the auto or manual mode.
         final ChargingControlProvider provider = getProviderForMode(mode);
@@ -695,7 +693,13 @@ public class ChargingControlController extends LineageHealthFeature {
             setMode(mDefaultMode);
             return;
         }
-        mCurrentProvider = provider;
+        if (provider != mCurrentProvider) {
+            // The old provider may have left a limit or a deadline in the charging HAL.
+            if (mCurrentProvider != null) {
+                mCurrentProvider.disable();
+            }
+            mCurrentProvider = provider;
+        }
 
         // Reset internal states
         resetInternalState();
