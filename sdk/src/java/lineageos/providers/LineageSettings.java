@@ -1354,6 +1354,7 @@ public final class LineageSettings {
             KEY_APP_SWITCH_LONG_PRESS_ACTION,
             KEY_EDGE_LONG_SWIPE_ACTION,
             KEY_THREE_FINGERS_SWIPE_ACTION,
+            KEY_SHAKE_GESTURE_ACTION,
             KEY_QUICK_TAP_ACTION,
         };
 
